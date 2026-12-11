@@ -1,0 +1,34 @@
+PENÍNSULA MANZANO — Web de proyecto
+==================================================
+Para: Fede (publicación)
+Agente responsable: Guillermo Raffetti · WhatsApp 5492944969700
+Armado: 02/12/2026 · Plantilla Patagónica v1.0
+Slug sugerido: peninsula-manzano  →  l.patagonicapropiedades.com.ar/peninsula-manzano/
+Estado: BORRADOR — NO PUBLICAR
+
+CONTENIDO
+- index.html → la web (no editar)
+- datos.js → precios, estados y contacto. ÚNICO archivo que cambia.
+- tema.css → colores y tipografías del proyecto
+- img/ → imágenes
+- og.jpg → imagen para compartir
+
+Depende de internet solo para Google Fonts. Sin claves de API.
+
+LINKS DIRECTOS A UNIDADES (para mandar al cliente)
+- .../peninsula-manzano/#uf-i
+- .../peninsula-manzano/#uf-ii
+- .../peninsula-manzano/#uf-iii
+
+ANTES DE PUBLICAR, FEDE VERIFICA:
+[ ] Autorización de comercialización firmada (la confirma el agente)
+[ ] modoBorrador = false en datos.js (sin marcas [COMPLETAR])
+[ ] Ubicación validada por el agente en el mapa
+[ ] El WhatsApp es el del agente responsable
+
+PENDIENTES DETECTADOS
+- sin acceso al servicio de rutas: tiempos ESTIMADOS por distancia y sin recorrido animado. Revisarlos o cargarlos a mano en ubicacion.tiempos.
+- 11 unidades sin precio (se muestra "Consultar")
+- quedan 10 marcas pendientes: [VERIFICAR]
+
+EXTRAS: esta web tiene una sección de video y un recorrido 180° agregados fuera de la plantilla (extras/). Si se vuelve a armar, correr extras/aplicar_extras.py.

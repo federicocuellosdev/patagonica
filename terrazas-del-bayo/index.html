@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Terrazas del Bayo</title>
-<meta name="description" content="Terrazas del Bayo: barrio privado de 12 hectáreas en el faldeo del Cerro Bayo, Villa La Angostura. Preventa de los lotes 09, 10 y 11 desde USD 52/m².">
+<meta name="description" content="Terrazas del Bayo: barrio privado de 12 hectáreas en el faldeo del Cerro Bayo, Villa La Angostura. Preventa de los lotes 09, 10 y 11 desde USD 190.000.">
 <meta property="og:title" content="Terrazas del Bayo — Barrio privado en el faldeo del Cerro Bayo">
-<meta property="og:description" content="Lotes en preventa desde USD 52/m². Villa La Angostura, Patagonia.">
+<meta property="og:description" content="Lotes en preventa desde USD 190.000. Villa La Angostura, Patagonia.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#14261f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,6 +60,10 @@ h2 em,h1 em{font-style:normal;color:var(--bronze)}
 .links a{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--on-dark-mute);transition:.2s}
 .links a:hover{color:var(--on-dark)}
 .nav .btn{padding:10px 16px;font-size:.66rem}
+.lang{display:flex;border:1px solid var(--rule-dark)}
+.lang button{font-size:.68rem;letter-spacing:.14em;font-weight:500;padding:8px 11px;color:var(--on-dark-mute);transition:.2s}
+.lang button:hover{color:var(--on-dark)}
+.lang button.on{background:var(--on-dark);color:var(--deep)}
 @media (max-width:900px){.links{display:none}}
 
 /* PORTADA */
@@ -247,7 +251,8 @@ footer p+p{margin-top:10px}
 
 @media (max-width:900px){
   .menu{display:block}
-  .nav .wrap{height:56px;gap:14px}
+  .nav .wrap{height:56px;gap:10px}
+  .lang button{padding:9px 11px}
   .nav-cta{display:none}
   section{scroll-margin-top:56px}
 }
@@ -354,8 +359,9 @@ footer p+p{margin-top:10px}
       <a href="#concepto">El barrio</a>
       <a href="#preventa">Preventa</a>
       <a href="#masterplan">Master plan</a>
-      <a href="#valores">Valores</a>
+      <a href="#ubicacion">Ubicación</a>
     </div>
+    <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" class="on" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
     <a class="btn btn-gold js-wa nav-cta" href="#contacto">Consultar</a>
     <button class="menu" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
   </div>
@@ -366,7 +372,6 @@ footer p+p{margin-top:10px}
   <a href="#video">Video</a>
   <a href="#preventa">Preventa</a>
   <a href="#masterplan">Master plan</a>
-  <a href="#valores">Valores</a>
   <a href="#ubicacion">Ubicación</a>
   <a href="#contacto">Contacto</a>
 </div>
@@ -398,7 +403,7 @@ footer p+p{margin-top:10px}
         <p class="eyebrow">El proyecto</p>
         <h2>12 hectáreas <em>puestas en valor</em></h2>
       </div>
-      <p class="lead">Terrazas del Bayo es un loteo con tierra, planos, servicios y calles ya en pie. Grupo Badía Jaspe y SAR Inversiones &amp; Desarrollos lo desarrollan en conjunto y hoy lo reconstruyen para llevarlo a un estándar premium.</p>
+      <p class="lead">Terrazas del Bayo es un barrio con calles de tierra, servicios y planos ya aprobados en cada terreno. Grupo Badía Jaspe y SAR Inversiones &amp; Desarrollos lo desarrollan en conjunto y hoy lo reconstruyen para llevarlo a un estándar premium.</p>
     </div>
     <div class="kpis">
       <div class="kpi"><b>12<sup>ha</sup></b><span>sobre el faldeo del Cerro Bayo</span></div>
@@ -490,22 +495,6 @@ footer p+p{margin-top:10px}
   </div>
 </section>
 
-<!-- VALORES -->
-<section id="valores">
-  <div class="wrap">
-    <p class="eyebrow">Valor de mercado</p>
-    <h2>Precios <em>del faldeo</em></h2>
-    <p class="lead">Valor por m² de los lotes publicados en el faldeo del Bayo, con superficies, vistas y servicios equivalentes.</p>
-    <div class="chart" id="chart" role="img" aria-label="Valor por metro cuadrado: comparables del faldeo entre USD 64,8 y 83,3, promedio USD 71. Lotes de Terrazas del Bayo entre USD 52 y 60."></div>
-    <div class="key" style="color:var(--mute)"><span><i style="border-radius:0;background:var(--sage)"></i>Lotes publicados en el faldeo</span><span><i style="border-radius:0;background:var(--bronze)"></i>Terrazas del Bayo</span><span>USD por m²</span></div>
-    <div class="verdict">
-      <div class="num">−22%<small>vs. promedio del faldeo</small></div>
-      <p>Los lotes disponibles de Terrazas del Bayo promedian <b>USD 55,7/m²</b> frente a los <b>USD 71/m²</b> del faldeo.</p>
-    </div>
-    <p class="fine">Comparables: lotes publicados en el faldeo del Bayo, 2026.</p>
-  </div>
-</section>
-
 <!-- UBICACIÓN -->
 <section class="loc" id="ubicacion">
   <figure class="ph"><img src="assets/ruta.webp" alt="Render aéreo de la ruta junto al lago Nahuel Huapi" loading="lazy"><figcaption>Render ilustrativo</figcaption></figure>
@@ -551,17 +540,17 @@ footer p+p{margin-top:10px}
 <script>
 // Datos tomados del brochure "Venta de Lotes" (sep 2026), confirmados el 24-11-2026.
 var WA='5492944231321';
+var LANG='es',CUR='09';
+var EN={"Proyecto": "Project", "El barrio": "The community", "Preventa": "Pre-sale", "Master plan": "Master plan", "Ubicación": "Location", "Contacto": "Contact", "Video": "Video", "Consultar": "Enquire", "Ver lotes": "View lots", "Villa La Angostura · Faldeo del Cerro Bayo": "Villa La Angostura · Slopes of Cerro Bayo", "Barrio privado de 12 hectáreas sobre el faldeo. Vista a la cordillera y al Nahuel Huapi.": "A 12-hectare private community on the slopes of Cerro Bayo. Views of the Andes and Lake Nahuel Huapi.", "Ver lotes en preventa": "View pre-sale lots", "Ver el video": "Watch the video", "El proyecto": "The project", "12 hectáreas": "12 hectares", "puestas en valor": "being brought to a new standard", "Terrazas del Bayo es un barrio con calles de tierra, servicios y planos ya aprobados en cada terreno. Grupo Badía Jaspe y SAR Inversiones & Desarrollos lo desarrollan en conjunto y hoy lo reconstruyen para llevarlo a un estándar premium.": "Terrazas del Bayo is a community with dirt roads, utilities and approved plans for every lot. Grupo Badía Jaspe and SAR Inversiones & Desarrollos are developing it together and are now rebuilding it to a premium standard.", "sobre el faldeo del Cerro Bayo": "on the slopes of Cerro Bayo", "lotes de 1.500 a 12.000 m²": "lots from 1,500 to 12,000 m²", "del centro de Villa La Angostura": "from the centre of Villa La Angostura", "lotes disponibles en preventa": "lots available in pre-sale", "El barrio terminado": "The finished community", "Cómo va a quedar": "The future of", "La obra en curso deja el barrio cerrado, con ingresos automatizados y servicios subterráneos. La finalización se proyecta para marzo de 2027.": "The works under way will leave the community gated, with automated entrances and underground utilities. Completion is projected for March 2027.", "Render ilustrativo": "Illustrative render", "Portones automáticos": "Automatic gates", "Ingresos cerrados y automatizados.": "Gated, automated entrances.", "Cámaras de seguridad": "Security cameras", "En los ingresos al barrio.": "At the entrances to the community.", "Calles enripiadas": "Gravel roads", "Red vial interna de dominio privado.": "A privately owned internal road network.", "Luz y gas subterráneos": "Underground electricity and gas", "Servicios ya instalados.": "Utilities already installed.", "Administración propia": "Own management", "Consorcio con administración propia y reglamento del barrio.": "An owners' association with its own management and community rules.", "Vistas": "Views", "Cordillera de los Andes y lago Nahuel Huapi desde la cota del faldeo.": "The Andes and Lake Nahuel Huapi from the height of the slope.", "Video realizado con renders. Imágenes de carácter ilustrativo.": "Video made with renders. Images are illustrative.", "Tres lotes": "Three lots", "en preventa": "in pre-sale", "Unidades disponibles durante la etapa de puesta en valor del barrio. El resto de los lotes corresponde a próximas etapas.": "Lots available while the community is being upgraded. The remaining lots belong to later stages.", "Boleto": "Purchase agreement", "80 % a la firma": "80% on signing", "Saldo": "Balance", "Contra escritura, abril 2027": "On title deed, April 2027", "Fin de obra proyectado": "Projected completion", "Marzo 2027": "March 2027", "Valores de contado. Superficies según plano de mensura. Disponibilidad sujeta a verificación al momento de la reserva.": "Cash prices. Areas per the survey plan. Availability subject to confirmation at the time of reservation.", "Superficie": "Area", "Valor m²": "Price per m²", "Precio del lote": "Lot price", "Vendidos": "Sold", "Vendido": "Sold", "VENDIDO": "SOLD", "Lote": "Lot", "Dónde están": "Where to find", "los lotes en preventa": "the pre-sale lots", "Los lotes resaltados están en preventa. Tocá uno para ver su superficie y precio.": "The highlighted lots are in pre-sale. Tap one to see its area and price.", "Tocá un lote en el plano": "Tap a lot on the plan", "Deslizá el plano para recorrerlo.": "Drag the plan to move around.", "Lote en preventa": "Lot in pre-sale", "Resto de los lotes: próximas etapas": "Remaining lots: later stages", "Plano sujeto a aprobación": "Plan subject to approval", "En preventa": "In pre-sale", "Consultar este lote": "Enquire about this lot", "En el faldeo,": "On the mountainside,", "cerca del centro": "close to town", "Acceso": "Access", "Salida directa a la Av. Arrayanes": "Direct access to Av. Arrayanes", "Entorno": "Setting", "Faldeo del Cerro Bayo, con vista a la cordillera y al Nahuel Huapi": "The slopes of Cerro Bayo, with views of the Andes and Lake Nahuel Huapi", "Consultá por los lotes": "Ask about the lots", "Escribinos por WhatsApp y te enviamos la información de cada lote.": "Message us on WhatsApp and we will send you the details of each lot.", "Escribir por WhatsApp": "Message on WhatsApp", "Oficina": "Office", "Desarrollan": "Developed by", "Las imágenes y el video de este sitio son renders de carácter ilustrativo y no representan el estado actual del predio ni construcciones existentes. Plano sujeto a aprobación.": "The images and video on this site are illustrative renders and do not show the current state of the land or any existing buildings. Plan subject to approval.", "Valores de contado. Superficies según plano de mensura. Disponibilidad y precios sujetos a verificación al momento de la reserva. Material de carácter informativo; no constituye oferta vinculante.": "Cash prices. Areas per the survey plan. Availability and prices subject to confirmation at the time of reservation. For information only; this is not a binding offer.", "Principal": "Main", "Abrir menú": "Open menu", "Elegir lote": "Choose a lot", "Video del proyecto": "Project video", "Consultar por WhatsApp": "Enquire on WhatsApp", "Lotes en preventa": "Lots in pre-sale", "Render del acceso al barrio entre el bosque": "Render of the entrance to the community in the forest", "Render del pórtico de ingreso al atardecer": "Render of the entrance gate at dusk", "Master plan de Terrazas del Bayo con los lotes numerados y las calles internas": "Master plan of Terrazas del Bayo with numbered lots and internal roads", "Render aéreo de la ruta junto al lago Nahuel Huapi": "Aerial render of the road beside Lake Nahuel Huapi", "Grupo Badía Jaspe Desarrollos Inmobiliarios y SAR Inversiones & Desarrollos": "Grupo Badía Jaspe Desarrollos Inmobiliarios and SAR Inversiones & Desarrollos"};
 var LOTS=[
-  {n:'09',sup:3287,m2:55,price:180700,x:62.8,y:62.7,c:[838,792],p:'753.75,706.25 816,659.5 826,667.5 840,685 856,710 872.5,760 891,810 905,855 916,907.5 826,852.5 812.5,849'},
-  {n:'10',sup:3314,m2:60,price:198800,x:61.7,y:73.7,c:[826,940],p:'812.5,869 822.5,871 902.5,927.5 905,950 922,965 837,1073 778,984 779,968 757,950 758,938'},
-  {n:'11',sup:3365,m2:52,price:174900,x:55.2,y:64.7,c:[735,822],p:'753.75,706.25 812.5,849 799,853 741,928 647.5,789'}
+  {n:'09',sup:3287,m2:64,price:210000,x:62.8,y:62.7,c:[838,792],p:'753.75,706.25 816,659.5 826,667.5 840,685 856,710 872.5,760 891,810 905,855 916,907.5 826,852.5 812.5,849'},
+  {n:'10',sup:3314,m2:78,price:260000,x:61.7,y:73.7,c:[826,940],p:'812.5,869 822.5,871 902.5,927.5 905,950 922,965 837,1073 778,984 779,968 757,950 758,938'},
+  {n:'11',sup:3365,m2:56,price:190000,x:55.2,y:64.7,c:[735,822],p:'753.75,706.25 812.5,849 799,853 741,928 647.5,789'}
 ];
 var SOLD=[
   {n:'07',sup:2507,c:[922,722],p:'850,654 877.5,626 901,624.5 994,719 909.5,812.5 892.5,760 876,720 861,690 849,662.5'},
   {n:'08',sup:2956,c:[978,812],p:'994,719 1074,797.5 957.5,926 940,915 935,905 925,872 915,835 909.5,812.5'}
 ];
-var COMP=[['Comparable G',83.3],['Comparable D',73.6],['Comparable E',73.4],['Comparable C',71.4],['Comparable A',67.5],['Comparable B',65.8],['Comparable F',64.8]];
-var MAX=90, AVG=71;
 function miles(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function wa(msg){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(msg)}
 var ICON='<svg class="wai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
@@ -573,7 +562,7 @@ document.querySelectorAll('.btn .wai').forEach(function(s){s.outerHTML=ICON});
 var lotsEl=document.getElementById('lots');
 LOTS.forEach(function(l){
   var d=document.createElement('article');d.className='lot';d.id='lote-'+l.n;
-  d.innerHTML='<h3>Lote '+l.n+'</h3><dl><div><dt>Superficie</dt><dd>'+miles(l.sup)+' m²</dd></div><div><dt>Valor m²</dt><dd>USD '+l.m2+'</dd></div></dl><span class="pl">Precio del lote</span><p class="price">USD '+miles(l.price)+'</p><a class="btn btn-dark" target="_blank" rel="noopener" href="'+wa('Hola, quiero consultar por el lote '+l.n+' de Terrazas del Bayo.')+'">'+ICON+'Consultar</a>';
+  d.innerHTML='<h3>Lote '+l.n+'</h3><dl><div><dt>Superficie</dt><dd>'+miles(l.sup)+' m²</dd></div><div><dt>Valor m²</dt><dd>USD '+l.m2+'</dd></div></dl><span class="pl">Precio del lote</span><p class="price">USD '+miles(l.price)+'</p><a class="btn btn-dark" data-lot="'+l.n+'" target="_blank" rel="noopener" href="'+wa('Hola, quiero consultar por el lote '+l.n+' de Terrazas del Bayo.')+'">'+ICON+'Consultar</a>';
   lotsEl.appendChild(d);
 });
 
@@ -615,7 +604,7 @@ function center(l,smooth){
   try{plan.scrollTo({left:x,top:y,behavior:smooth?'smooth':'auto'})}catch(e){plan.scrollLeft=x;plan.scrollTop=y}
 }
 function sel(n){
-  var l=LOTS.filter(function(x){return x.n===n})[0];
+  var l=LOTS.filter(function(x){return x.n===n})[0];CUR=n;
   document.getElementById('p-name').textContent='Lote '+l.n;
   document.getElementById('p-sup').textContent=miles(l.sup)+' m²';
   document.getElementById('p-m2').textContent='USD '+l.m2;
@@ -625,6 +614,7 @@ function sel(n){
   chips.querySelectorAll('button').forEach(function(p){p.classList.toggle('on',p.dataset.n===n)});
   center(l,arguments[1]);
   document.querySelectorAll('.lot').forEach(function(c){c.classList.toggle('on',c.id==='lote-'+n)});
+  if(LANG==='en')applyLang();
 }
 LOTS.forEach(function(l){
   var NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('class','lp');g.dataset.n=l.n;
@@ -656,14 +646,50 @@ document.querySelectorAll('.dots').forEach(function(d){
   sc.addEventListener('scroll',up,{passive:true});up();
 });
 
-// gráfico
-var ch=document.getElementById('chart');
-function row(name,v,t){return '<div class="row'+(t?' t':'')+'"><span class="n">'+name+'</span><div class="track"><div class="bar" style="width:'+(v/MAX*100).toFixed(1)+'%"></div><div class="avg"></div></div><span class="v">'+v.toFixed(1).replace('.',',')+'</span></div>'}
-var h='<div class="avg-l"><span><b>Promedio del faldeo · USD '+AVG+'</b></span></div>';
-COMP.forEach(function(c){h+=row(c[0],c[1],false)});
-h+='<div class="gap"></div>';
-LOTS.slice().sort(function(a,b){return b.m2-a.m2}).forEach(function(l){h+=row('Terrazas del Bayo — Lote '+l.n,l.m2,true)});
-ch.innerHTML=h;
+
+// idioma: español por defecto, inglés con el botón EN
+function enNum(x){return x.replace(/\./g,',')}
+function trn(t){
+  if(Object.prototype.hasOwnProperty.call(EN,t))return EN[t];
+  var m;
+  if(m=t.match(/^Lote (\d+)$/))return 'Lot '+m[1];
+  if(m=t.match(/^USD ([\d.]+)$/))return 'USD '+enNum(m[1]);
+  if(m=t.match(/^([\d.]+) m²$/))return enNum(m[1])+' m²';
+  if(m=t.match(/^Lote (\d+) vendido$/))return 'Lot '+m[1]+' sold';
+  if(m=t.match(/^Lote (\d+), ([\d.]+) metros cuadrados, USD ([\d.]+)$/))return 'Lot '+m[1]+', '+enNum(m[2])+' square metres, USD '+enNum(m[3]);
+  return t;
+}
+function waLinks(){
+  var en=LANG==='en';
+  var g=en?"Hello, I'd like information about the pre-sale lots at Terrazas del Bayo.":'Hola, quiero consultar por los lotes en preventa de Terrazas del Bayo.';
+  function lot(n){return en?"Hello, I'd like information about lot "+n+' at Terrazas del Bayo.':'Hola, quiero consultar por el lote '+n+' de Terrazas del Bayo.'}
+  document.querySelectorAll('.js-wa').forEach(function(a){a.href=wa(g)});
+  document.querySelectorAll('[data-lot]').forEach(function(a){a.href=wa(lot(a.dataset.lot))});
+  document.getElementById('p-wa').href=wa(lot(CUR));
+}
+function applyLang(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while(n=w.nextNode()){var p=n.parentNode.nodeName;if(p!=='SCRIPT'&&p!=='STYLE')list.push(n)}
+  list.forEach(function(n){
+    if(n.__es===undefined)n.__es=n.nodeValue;
+    var core=n.__es.trim();if(!core)return;
+    n.nodeValue=LANG==='en'?n.__es.replace(core,function(){return trn(core)}):n.__es;
+  });
+  document.querySelectorAll('[alt],[aria-label]').forEach(function(e){
+    if(e.closest('.lang'))return;
+    ['alt','aria-label'].forEach(function(a){
+      if(!e.hasAttribute(a))return;var k='__es_'+a;
+      if(e[k]===undefined)e[k]=e.getAttribute(a);
+      if(e[k])e.setAttribute(a,LANG==='en'?trn(e[k]):e[k]);
+    });
+  });
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('.lang button').forEach(function(b){var on=b.dataset.l===LANG;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  waLinks();
+}
+function setLang(l){LANG=l==='en'?'en':'es';applyLang();try{localStorage.setItem('tdb-lang',LANG)}catch(e){}}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.l)})});
+(function(){var l='es';try{l=localStorage.getItem('tdb-lang')||'es'}catch(e){}if(l==='en')setLang('en')})();
 </script>
 </body>
 </html>

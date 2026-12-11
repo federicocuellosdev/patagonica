@@ -1,0 +1,58 @@
+PUENTE VIEJO — Web de proyecto
+==================================================
+Para: Fede (publicación)
+Agente responsable: Guillermo Raffetti · +54 9 2944 96-9700 · WhatsApp 5492944969700
+Armado: 27/11/2026 · Plantilla Patagónica v1.0
+Slug sugerido: puente-viejo  →  l.patagonicapropiedades.com.ar/puente-viejo/
+Estado: LISTA PARA PUBLICAR
+
+CONTENIDO
+- index.html → la web (no editar)
+- datos.js → precios, estados y contacto. ÚNICO archivo que cambia.
+- tema.css → colores y tipografías del proyecto
+- img/ → imágenes
+- og.jpg → imagen para compartir
+
+Depende de internet solo para Google Fonts. Sin claves de API.
+
+LINKS DIRECTOS A UNIDADES (para mandar al cliente)
+- .../puente-viejo/#cabana-1
+- .../puente-viejo/#cabana-2
+- .../puente-viejo/#cabana-3
+
+ANTES DE PUBLICAR, FEDE VERIFICA:
+[ ] Autorización de comercialización firmada (la confirma el agente)
+[ ] modoBorrador = false en datos.js (sin marcas [COMPLETAR])
+[ ] Ubicación validada por el agente en el mapa
+[ ] El WhatsApp es el del agente responsable
+
+PENDIENTES DETECTADOS
+- sin acceso al servicio de rutas: tiempos ESTIMADOS por distancia y sin recorrido animado. Revisarlos o cargarlos a mano en ubicacion.tiempos.
+- 3 unidades sin precio (se muestra "Consultar")
+
+VIDEO (agregado a pedido del agente — la plantilla no tiene sección de video)
+==================================================
+Archivos en video/:
+- puente-viejo-1080.mp4  (escritorio, 15 MB, 37 s, sin audio)
+- puente-viejo-720.mp4   (celular, 6 MB)
+- puente-viejo-poster.jpg (imagen mientras carga)
+Original en Drive: https://drive.google.com/drive/folders/16sorC9Zx-FvGgJNPsnwJFYeQ1YHyCCQK
+YouTube: https://www.youtube.com/watch?v=3JlIYA0Vtes
+
+Dónde va: igual que en Rincón del Lago (Guille lo pidió con ese formato).
+Si no hay referencia, sugerencia: sección a ancho completo entre "El complejo" y "El parque".
+
+<section class="video-proyecto" style="padding:0;background:#000">
+  <video autoplay muted loop playsinline preload="metadata"
+         poster="video/puente-viejo-poster.jpg"
+         style="display:block;width:100%;max-height:90vh;object-fit:cover">
+    <source src="video/puente-viejo-720.mp4" type="video/mp4" media="(max-width: 800px)">
+    <source src="video/puente-viejo-1080.mp4" type="video/mp4">
+  </video>
+</section>
+
+OJO ANTES DE PUBLICAR EL VIDEO: los textos del video no coinciden con la web.
+- Video "Casa 1 · 149 m² · 3 dorm · USD 360.000" = web Cabaña 2 (UF 4), 2 dorm.
+- Video "Casa 2 · 133 m² · 2 dorm · USD 310.000" = web Cabaña 3 (UF 10).
+- Video "Casa 3 · 184 m² · 4 dorm · USD 450.000" = web Cabaña 5 (UF 2), 3 dorm.
+Numeración y dormitorios a confirmar con Guille.
