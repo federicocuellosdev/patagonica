@@ -3,6 +3,7 @@ const router = express.Router();
 const axios = require('axios');
 const metaService = require('../services/metaService');
 const kommoService = require('../services/kommoService');
+const agenteAiService = require('../services/agenteAiService');
 const { getFormConfig } = require('../config/forms');
 const { getAdsetTags } = require('../config/adsets');
 
@@ -56,14 +57,27 @@ router.post('/webhook', async (req, res) => {
               const adsetTags = getAdsetTags(leadData.adset_id);
               const tags = [...(formConfig.tags || []), ...adsetTags];
 
-              // Enviar a Kommo
-              const kommoResult = await kommoService.processLead(
-                leadData,
-                formConfig.name || 'FORM - General',
-                tags
-              );
-
-              console.log(`- Kommo - Lead ID: ${kommoResult.lead?.id}\n`);
+              // Form del Agente AI → flow que envía 1er mensaje por WA y crea lead
+              // en status AGENTE AI - MENSAJE 1°. Resto de forms → flow legacy.
+              let kommoResult;
+              if (agenteAiService.isAgenteAiForm(leadData.form_id)) {
+                kommoResult = await agenteAiService.processLeadAgenteAi(leadData, {
+                  ...formConfig,
+                  tags,
+                });
+                if (kommoResult?.skipped) {
+                  console.log(`- Agente AI - skip (${kommoResult.reason})\n`);
+                } else {
+                  console.log(`- Agente AI - Lead ID: ${kommoResult.lead?.id} (ángulo ${kommoResult.angulo})\n`);
+                }
+              } else {
+                kommoResult = await kommoService.processLead(
+                  leadData,
+                  formConfig.name || 'FORM - General',
+                  tags
+                );
+                console.log(`- Kommo - Lead ID: ${kommoResult.lead?.id}\n`);
+              }
             }
           }
         }

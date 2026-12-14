@@ -16,6 +16,7 @@ const tiendanubeRoutes = require('./routes/tiendanube');
 const authRoutes = require('./routes/auth');
 const reportesRoutes = require('./routes/reportes');
 const whatsappRoutes = require('./routes/whatsapp');
+const agenteAiRoutes = require('./routes/agente-ai');
 const { mountMcp } = require('./mcp/mount');
 const { generateCatalog } = require('./services/tokkoCatalogService');
 
@@ -72,6 +73,7 @@ app.use('/api/tiendanube', tiendanubeRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/reportes', reportesRoutes);
 app.use('/api/whatsapp', whatsappRoutes);
+app.use('/api/agente-ai', agenteAiRoutes);
 
 mountMcp(app);
 

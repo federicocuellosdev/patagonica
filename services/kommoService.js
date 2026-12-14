@@ -146,4 +146,81 @@ async function processLead(leadData, formLabel = 'General', tags = []) {
   return { contact, lead };
 }
 
-module.exports = { processLead, createContact, createLead, getLeadFieldIdByName };
+async function findContactByPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits || digits.length < 8) return null;
+  const last10 = digits.slice(-10);
+  try {
+    const r = await axios.get(`${KOMMO_BASE_URL}/contacts`, {
+      headers: getHeaders(),
+      params: { query: last10, limit: 20 }
+    });
+    const contacts = r.data?._embedded?.contacts || [];
+    for (const c of contacts) {
+      const phones = (c.custom_fields_values || [])
+        .filter(f => f.field_code === 'PHONE')
+        .flatMap(f => (f.values || []).map(v => String(v.value || '').replace(/\D/g, '')));
+      if (phones.some(p => p.endsWith(last10) || last10.endsWith(p.slice(-10)))) {
+        return c;
+      }
+    }
+    return null;
+  } catch (e) {
+    if (e.response?.status === 204) return null;
+    console.error('[kommoService] findContactByPhone error:', e.response?.data || e.message);
+    return null;
+  }
+}
+
+const CLOSED_STATUSES = new Set([142, 143]);
+
+async function findActiveLeadForContact(contactId, pipelineId = PIPELINE_ID) {
+  try {
+    const r = await axios.get(`${KOMMO_BASE_URL}/contacts/${contactId}`, {
+      headers: getHeaders(),
+      params: { with: 'leads' }
+    });
+    const leads = r.data?._embedded?.leads || [];
+    if (!leads.length) return null;
+    for (const stub of leads) {
+      try {
+        const lr = await axios.get(`${KOMMO_BASE_URL}/leads/${stub.id}`, { headers: getHeaders() });
+        const l = lr.data;
+        if (l.pipeline_id === pipelineId && !CLOSED_STATUSES.has(l.status_id)) return l;
+      } catch (_) {}
+    }
+    return null;
+  } catch (e) {
+    console.error('[kommoService] findActiveLeadForContact error:', e.response?.data || e.message);
+    return null;
+  }
+}
+
+async function updateLeadStatus(leadId, statusId, pipelineId = PIPELINE_ID) {
+  const r = await axios.patch(
+    `${KOMMO_BASE_URL}/leads/${leadId}`,
+    { pipeline_id: pipelineId, status_id: statusId },
+    { headers: getHeaders() }
+  );
+  return r.data;
+}
+
+async function addNote({ leadId, text }) {
+  const r = await axios.post(
+    `${KOMMO_BASE_URL}/leads/${leadId}/notes`,
+    [{ note_type: 'common', params: { text } }],
+    { headers: getHeaders() }
+  );
+  return r.data?._embedded?.notes?.[0] || null;
+}
+
+module.exports = {
+  processLead,
+  createContact,
+  createLead,
+  getLeadFieldIdByName,
+  findContactByPhone,
+  findActiveLeadForContact,
+  updateLeadStatus,
+  addNote,
+};
