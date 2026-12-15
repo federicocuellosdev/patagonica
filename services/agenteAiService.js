@@ -272,22 +272,22 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
     return { skipped: true, reason: 'ad_name no matchea ningún ángulo configurado' };
   }
 
-  const templateContent = await (async () => {
+  // Preferir el texto del config (fuente de verdad) y caer al template Kommo si no está.
+  let templateContent = angulo.waba_template_text || null;
+  if (!templateContent) {
     try {
       const r = await axios.get(`${KOMMO_BASE_URL}/chats/templates/${angulo.template_id}`, {
         headers: { Authorization: `Bearer ${process.env.KOMMO_TOKEN}` },
       });
-      return r.data?.content || null;
-    } catch {
-      return null;
-    }
-  })();
+      templateContent = r.data?.content || null;
+    } catch { /* ignore */ }
+  }
   registry.template_content = templateContent;
 
   if (!templateContent) {
     registry.final_status = 'template_not_found';
     insertRegistry.run(registry);
-    return { skipped: true, reason: `template ${angulo.template_id} no encontrado en Kommo` };
+    return { skipped: true, reason: `template ${angulo.template_id} no encontrado en Kommo ni en config` };
   }
 
   const attempt = await tryBothPhones({
