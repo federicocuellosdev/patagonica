@@ -354,9 +354,19 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
   const result = insertRegistry.run(registry);
   const registryId = result.lastInsertRowid;
 
-  scheduleAsyncStatusCheck(registryId, {
-    primary: registry.phone_primary_wa_msg_id,
-    secondary: registry.phone_secondary_wa_msg_id,
+  scheduleAsyncStatusCheck({
+    registryId,
+    msgIds: {
+      primary: registry.phone_primary_wa_msg_id,
+      secondary: registry.phone_secondary_wa_msg_id,
+    },
+    phones,
+    templateName: angulo.waba_template_name,
+    templateLanguage: angulo.waba_template_language,
+    templateContent,
+    angulo: angulo.angulo,
+    leadId: lead.id,
+    usedPrimary: registry.final_status === 'sent_primary',
   });
 
   return { contact, lead, attempt, angulo: angulo.angulo, registryId };
@@ -364,12 +374,17 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
 
 // Cross-check contra wa_statuses: WhatsApp Cloud API responde 200 al POST pero
 // luego puede fallar async (policy fuera de ventana 24h, número inválido, etc.).
-// El webhook de WA inserta en wa_statuses. 45s suele ser suficiente para que llegue
-// el status final. Si el server reinicia antes, se pierde este check puntual pero
-// el wa_msg_id queda guardado y se puede cruzar manualmente.
-function scheduleAsyncStatusCheck(registryId, msgIds, delayMs = 45_000) {
+// Si el primario (el que fue enviado) falla async y hay un secundario sin usar,
+// reintentamos al secundario y actualizamos el registro + agregamos nota al lead.
+// 45s suele ser suficiente para que llegue el status final por webhook.
+const updateSecondaryResultById = waDb.db.prepare(
+  "UPDATE agente_ai_initial_sends SET phone_secondary_status = ?, phone_secondary_error = ?, phone_secondary_wa_msg_id = ?, final_status = ?, updated_at = strftime('%s','now') WHERE id = ?"
+);
+
+function scheduleAsyncStatusCheck(opts, delayMs = 45_000) {
+  const { registryId, msgIds, phones, templateName, templateLanguage, templateContent, angulo, leadId, usedPrimary } = opts;
   if (!msgIds.primary && !msgIds.secondary) return;
-  setTimeout(() => {
+  setTimeout(async () => {
     try {
       let pStatus = null, sStatus = null, finalOverride = null;
       if (msgIds.primary) {
@@ -382,15 +397,60 @@ function scheduleAsyncStatusCheck(registryId, msgIds, delayMs = 45_000) {
         if (s?.status === 'failed') sStatus = `async_failed:${s.error_code || ''}:${s.error_title || ''}`.slice(0, 200);
         else if (s?.status) sStatus = `async_${s.status}`;
       }
-      const primaryFailed = pStatus?.startsWith('async_failed');
-      const secondaryFailed = sStatus?.startsWith('async_failed');
-      const primaryOk = pStatus && !primaryFailed;
-      const secondaryOk = sStatus && !secondaryFailed;
-      if (!primaryOk && !secondaryOk && (primaryFailed || secondaryFailed)) {
-        finalOverride = 'async_both_failed';
+
+      if (pStatus || sStatus) {
+        updateFinalStatusById.run(pStatus, sStatus, null, registryId);
       }
-      if (pStatus || sStatus || finalOverride) {
-        updateFinalStatusById.run(pStatus, sStatus, finalOverride, registryId);
+
+      // Retry al secundario si: usamos el primary, falló async, y hay un secundario
+      // distinto y válido que todavía no se usó.
+      const primaryFailedAsync = pStatus?.startsWith('async_failed');
+      const hasUnusedSecondary = phones?.secondary?.normalized &&
+        phones.secondary.normalized !== phones.primary?.normalized &&
+        !msgIds.secondary;
+
+      if (usedPrimary && primaryFailedAsync && hasUnusedSecondary) {
+        try {
+          const { messageId } = await sendWaMessage({
+            to: phones.secondary.normalized,
+            templateName,
+            templateLanguage,
+            bodyText: templateContent,
+          });
+          updateSecondaryResultById.run('sent', null, messageId || null, 'sent_secondary', registryId);
+          if (leadId && templateContent) {
+            try {
+              await addKommoNote({
+                leadId,
+                text: `[Reintento al 2° teléfono — ${angulo}]\n${templateContent}`,
+              });
+            } catch (_) {}
+          }
+          // Schedule otro check para el nuevo mensaje
+          scheduleAsyncStatusCheck({
+            registryId,
+            msgIds: { primary: null, secondary: messageId || null },
+            phones,
+            templateName,
+            templateLanguage,
+            templateContent,
+            angulo,
+            leadId,
+            usedPrimary: false,
+          });
+          return;
+        } catch (e) {
+          const err = JSON.stringify(e.response?.data || e.message).slice(0, 2000);
+          updateSecondaryResultById.run('failed', err, null, 'async_both_failed', registryId);
+          return;
+        }
+      }
+
+      // Si no hay retry posible pero igual ambos (o el único) fallaron, marcar final
+      const anyFailed = pStatus?.startsWith('async_failed') || sStatus?.startsWith('async_failed');
+      const anyOk = (pStatus && !pStatus.startsWith('async_failed')) || (sStatus && !sStatus.startsWith('async_failed'));
+      if (anyFailed && !anyOk) {
+        updateFinalStatusById.run(null, null, 'async_both_failed', registryId);
       }
     } catch (e) {
       console.error('[agenteAi] async status check error', e.message);
