@@ -182,7 +182,7 @@ async function tryBothPhones({ phones, text, templateName, templateLanguage }) {
 }
 
 function buildFormNote(leadData) {
-  let note = 'Respuestas del formulario\n--\n';
+  let note = 'FORM - ANGULOS\n--\n';
   (leadData.field_data || [])
     .filter(f => !STANDARD_FIELDS.includes(f.name))
     .forEach(f => {
@@ -335,7 +335,6 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
       if (activeLead.status_id !== STATUS_AGENTE_AI_MSG1) {
         await kommoService.updateLeadStatus(activeLead.id, STATUS_AGENTE_AI_MSG1);
       }
-      await kommoService.addNote({ leadId: activeLead.id, text: buildFormNote(leadData) });
       lead = activeLead;
       leadFlow = 'existing_contact_moved_lead';
     } else {
@@ -343,7 +342,6 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
       lead = await kommoService.createLead({
         title: `${formLabel} - ${name}`,
         contactId: contact.id,
-        note: buildFormNote(leadData),
         tags,
         stageId: STATUS_AGENTE_AI_MSG1,
       });
@@ -355,11 +353,17 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
     lead = await kommoService.createLead({
       title: `${formLabel} - ${name}`,
       contactId: contact.id,
-      note: buildFormNote(leadData),
       tags,
       stageId: STATUS_AGENTE_AI_MSG1,
     });
   }
+
+  // Única nota de trazabilidad: "FORM - ANGULOS" con respuestas + origen.
+  // Se agrega siempre (lead nuevo o reusado).
+  await kommoService.addNote({
+    leadId: lead.id,
+    text: buildFormNote(leadData),
+  });
 
   // El Salesbot cableado a AGENTE AI - MENSAJE 1° se encarga del envío del template
   // (así el chat queda vinculado al lead dentro de Kommo desde el inicio).
