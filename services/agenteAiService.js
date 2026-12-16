@@ -312,43 +312,34 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
     return { skipped: true, reason: `template ${angulo.template_id} no encontrado en Kommo ni en config` };
   }
 
-  const attempt = await tryBothPhones({
-    phones,
-    text: templateContent,
-    templateName: angulo.waba_template_name,
-    templateLanguage: angulo.waba_template_language,
-  });
-  Object.assign(registry, attempt);
-
-  if (registry.final_status === 'both_failed') {
-    insertRegistry.run(registry);
-    return { skipped: true, reason: 'envío falló en ambos teléfonos', attempt };
-  }
-
   const formLabel = formConfig.name || 'FORM - Formularios Instantáneos';
-  const tags = formConfig.tags || [];
+  // Tag con el ángulo para que el Salesbot en AGENTE AI - MENSAJE 1° pueda
+  // elegir el template WABA correcto antes de enviarlo.
+  const tags = [...(formConfig.tags || []), angulo.angulo];
 
   // Para Kommo guardamos sin el "9" (formato que Kommo usa para matching de duplicados).
   const phone = normalizePhoneForKommo(phones.primary.raw) || phones.primary.raw;
   const phoneFormRaw = phones.secondary.raw && phones.secondary.raw !== phones.primary.raw ? phones.secondary.raw : '';
   const phoneForm = phoneFormRaw ? (normalizePhoneForKommo(phoneFormRaw) || phoneFormRaw) : '';
 
-  // Dedupe por teléfono: si ya existe contacto, reusar. Si tiene lead abierto en
-  // pipeline Venta, trabajar sobre ese lead en vez de crear uno nuevo.
+  // 1. Buscar contacto por teléfono (3 variantes AR: sin país, +54, +549).
   let contact = await kommoService.findContactByPhone(phones.primary.normalized);
   let lead;
-  let reusedLead = false;
+  let leadFlow = 'new_contact_new_lead';
 
   if (contact) {
+    // 2a. Contacto existe → buscar lead activo en pipeline Venta.
     const activeLead = await kommoService.findActiveLeadForContact(contact.id);
     if (activeLead) {
+      // 3a. Lead activo encontrado → moverlo a AGENTE AI - MENSAJE 1° (si no está ya).
       if (activeLead.status_id !== STATUS_AGENTE_AI_MSG1) {
         await kommoService.updateLeadStatus(activeLead.id, STATUS_AGENTE_AI_MSG1);
       }
       await kommoService.addNote({ leadId: activeLead.id, text: buildFormNote(leadData) });
       lead = activeLead;
-      reusedLead = true;
+      leadFlow = 'existing_contact_moved_lead';
     } else {
+      // 3b. Contacto sin lead activo → crear lead nuevo en AGENTE AI - MENSAJE 1°.
       lead = await kommoService.createLead({
         title: `${formLabel} - ${name}`,
         contactId: contact.id,
@@ -356,8 +347,10 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
         tags,
         stageId: STATUS_AGENTE_AI_MSG1,
       });
+      leadFlow = 'existing_contact_new_lead';
     }
   } else {
+    // 2b. Contacto no existe → crear contacto + lead en AGENTE AI - MENSAJE 1°.
     contact = await kommoService.createContact({ name, firstName, lastName, email, phone, phoneForm });
     lead = await kommoService.createLead({
       title: `${formLabel} - ${name}`,
@@ -368,32 +361,16 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
     });
   }
 
-  const noteText = `[Mensaje inicial enviado — ${angulo.angulo}]\n${templateContent}`;
-  const note = await addKommoNote({ leadId: lead.id, text: noteText });
-
+  // El Salesbot cableado a AGENTE AI - MENSAJE 1° se encarga del envío del template
+  // (así el chat queda vinculado al lead dentro de Kommo desde el inicio).
   registry.kommo_contact_id = contact.id;
   registry.kommo_lead_id = lead.id;
-  registry.kommo_note_id = note?.id || null;
+  registry.kommo_note_id = null;
   registry.injected_to_kommo = 1;
-  const result = insertRegistry.run(registry);
-  const registryId = result.lastInsertRowid;
+  registry.final_status = 'moved_to_agente_ai_msg1';
+  insertRegistry.run(registry);
 
-  scheduleAsyncStatusCheck({
-    registryId,
-    msgIds: {
-      primary: registry.phone_primary_wa_msg_id,
-      secondary: registry.phone_secondary_wa_msg_id,
-    },
-    phones,
-    templateName: angulo.waba_template_name,
-    templateLanguage: angulo.waba_template_language,
-    templateContent,
-    angulo: angulo.angulo,
-    leadId: lead.id,
-    usedPrimary: registry.final_status === 'sent_primary',
-  });
-
-  return { contact, lead, attempt, angulo: angulo.angulo, registryId };
+  return { contact, lead, angulo: angulo.angulo, leadFlow };
 }
 
 // Cross-check contra wa_statuses: WhatsApp Cloud API responde 200 al POST pero
