@@ -52,6 +52,28 @@ function normalizeWhatsApp(raw) {
   return n;
 }
 
+// Para guardar en Kommo (campo PHONE): sin el "9" de celular argentino.
+// Kommo matchea dedup por string exacto y los contactos viejos están sin "9".
+function normalizePhoneForKommo(raw) {
+  if (!raw) return null;
+  let n = String(raw).replace(/\D/g, '');
+  if (!n) return null;
+  if (n.startsWith('00')) n = n.slice(2);
+  if (n.startsWith('54')) {
+    let rest = n.slice(2);
+    if (rest.startsWith('0')) rest = rest.slice(1);
+    if (rest.startsWith('9')) rest = rest.slice(1);
+    n = '54' + rest;
+  } else if (n.startsWith('9')) {
+    n = '54' + n.slice(1);
+  } else {
+    if (n.startsWith('0')) n = n.slice(1);
+    n = '54' + n;
+  }
+  if (n.length < 10 || n.length > 15) return null;
+  return '+' + n;
+}
+
 function extractPhones(leadData) {
   const fieldData = {};
   (leadData.field_data || []).forEach(f => { fieldData[f.name] = f.values[0]; });
@@ -306,8 +328,10 @@ async function processLeadAgenteAi(leadData, formConfig = {}) {
   const formLabel = formConfig.name || 'FORM - Formularios Instantáneos';
   const tags = formConfig.tags || [];
 
-  const phone = phones.primary.raw;
-  const phoneForm = phones.secondary.raw && phones.secondary.raw !== phones.primary.raw ? phones.secondary.raw : '';
+  // Para Kommo guardamos sin el "9" (formato que Kommo usa para matching de duplicados).
+  const phone = normalizePhoneForKommo(phones.primary.raw) || phones.primary.raw;
+  const phoneFormRaw = phones.secondary.raw && phones.secondary.raw !== phones.primary.raw ? phones.secondary.raw : '';
+  const phoneForm = phoneFormRaw ? (normalizePhoneForKommo(phoneFormRaw) || phoneFormRaw) : '';
 
   // Dedupe por teléfono: si ya existe contacto, reusar. Si tiene lead abierto en
   // pipeline Venta, trabajar sobre ese lead en vez de crear uno nuevo.
@@ -461,6 +485,7 @@ function scheduleAsyncStatusCheck(opts, delayMs = 45_000) {
 module.exports = {
   processLeadAgenteAi,
   normalizeWhatsApp,
+  normalizePhoneForKommo,
   extractPhones,
   matchAngulo,
   isAgenteAiForm,
