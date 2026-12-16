@@ -9,6 +9,16 @@ function getHeaders() {
 }
 
 async function createContact({ name, firstName, lastName, email, phone, phoneForm }) {
+  // Dedup: si ya existe un contacto con este teléfono, reusarlo.
+  if (phone) {
+    const existing = await findContactByPhone(phone);
+    if (existing) return existing;
+  }
+  if (!phone && phoneForm) {
+    const existing = await findContactByPhone(phoneForm);
+    if (existing) return existing;
+  }
+
   const body = {
     name: name || 'Sin nombre',
     custom_fields_values: []
