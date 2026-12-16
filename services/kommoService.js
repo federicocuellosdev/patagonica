@@ -160,26 +160,42 @@ async function findContactByPhone(phone) {
   const digits = String(phone || '').replace(/\D/g, '');
   if (!digits || digits.length < 8) return null;
   const last10 = digits.slice(-10);
-  try {
-    const r = await axios.get(`${KOMMO_BASE_URL}/contacts`, {
-      headers: getHeaders(),
-      params: { query: last10, limit: 20 }
-    });
-    const contacts = r.data?._embedded?.contacts || [];
-    for (const c of contacts) {
-      const phones = (c.custom_fields_values || [])
-        .filter(f => f.field_code === 'PHONE')
-        .flatMap(f => (f.values || []).map(v => String(v.value || '').replace(/\D/g, '')));
-      if (phones.some(p => p.endsWith(last10) || last10.endsWith(p.slice(-10)))) {
-        return c;
+
+  // Variantes que un contacto puede tener en Kommo (AR):
+  //   1150131723      (10 dígitos, local)
+  //   541150131723    (12 dígitos, +54)
+  //   5491150131723   (13 dígitos, +54 9 celular)
+  const variants = Array.from(new Set([last10, '54' + last10, '549' + last10]));
+
+  const seen = new Set();
+  const found = [];
+  for (const q of variants) {
+    try {
+      const r = await axios.get(`${KOMMO_BASE_URL}/contacts`, {
+        headers: getHeaders(),
+        params: { query: q, limit: 20 }
+      });
+      for (const c of (r.data?._embedded?.contacts || [])) {
+        if (seen.has(c.id)) continue;
+        seen.add(c.id);
+        found.push(c);
+      }
+    } catch (e) {
+      if (e.response?.status !== 204) {
+        console.error('[kommoService] findContactByPhone query err (' + q + '):', e.response?.data?.title || e.message);
       }
     }
-    return null;
-  } catch (e) {
-    if (e.response?.status === 204) return null;
-    console.error('[kommoService] findContactByPhone error:', e.response?.data || e.message);
-    return null;
   }
+
+  for (const c of found) {
+    const phones = (c.custom_fields_values || [])
+      .filter(f => f.field_code === 'PHONE')
+      .flatMap(f => (f.values || []).map(v => String(v.value || '').replace(/\D/g, '')));
+    if (phones.some(p => p.endsWith(last10) || last10.endsWith(p.slice(-10)))) {
+      return c;
+    }
+  }
+  return null;
 }
 
 const CLOSED_STATUSES = new Set([142, 143]);
