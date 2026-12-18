@@ -146,4 +146,56 @@ router.get('/metrics', requireAuth, (req, res) => {
   });
 });
 
+// Agregado por adset_id/campaign_id: leads tracked + mensajes enviados +
+// conversaciones iniciadas (lead cuyo primary/secondary tiene inbound posterior).
+router.get('/aggregated-by-adset', requireAuth, (req, res) => {
+  const now = Math.floor(Date.now() / 1000);
+  const since = req.query.since ? Number(req.query.since) : now - 30 * 86400;
+  const until = req.query.until ? Number(req.query.until) : now;
+
+  const rows = waDb.db.prepare(
+    "SELECT adset_id, campaign_id, phone_primary_norm, phone_secondary_norm, created_at, final_status FROM agente_ai_initial_sends WHERE created_at >= ? AND created_at <= ?"
+  ).all(since, until);
+
+  const phones = new Set();
+  for (const r of rows) {
+    if (r.phone_primary_norm) phones.add(r.phone_primary_norm);
+    if (r.phone_secondary_norm) phones.add(r.phone_secondary_norm);
+  }
+
+  const inboundByPhone = new Map();
+  if (phones.size) {
+    const list = [...phones];
+    const placeholders = list.map(() => '?').join(',');
+    const inbound = waDb.db.prepare(
+      `SELECT from_number, MIN(wa_timestamp) AS first_ts FROM wa_messages WHERE direction = 'inbound' AND wa_timestamp >= ? AND from_number IN (${placeholders}) GROUP BY from_number`
+    ).all(since, ...list);
+    for (const r of inbound) inboundByPhone.set(r.from_number, r.first_ts);
+  }
+
+  const sentStatuses = new Set(['sent_primary', 'sent_secondary']);
+  const agg = new Map();
+  for (const r of rows) {
+    const key = (r.adset_id || 'null') + '|' + (r.campaign_id || 'null');
+    const slot = agg.get(key) || {
+      adset_id: r.adset_id || null,
+      campaign_id: r.campaign_id || null,
+      leads_tracked: 0,
+      mensajes_enviados: 0,
+      conversaciones_iniciadas: 0,
+    };
+    slot.leads_tracked += 1;
+    if (sentStatuses.has(r.final_status)) slot.mensajes_enviados += 1;
+    const ps = [r.phone_primary_norm, r.phone_secondary_norm].filter(Boolean);
+    const respondio = ps.some(p => {
+      const ts = inboundByPhone.get(p);
+      return ts && ts >= r.created_at;
+    });
+    if (respondio) slot.conversaciones_iniciadas += 1;
+    agg.set(key, slot);
+  }
+
+  res.json({ since, until, aggregated: [...agg.values()] });
+});
+
 module.exports = router;
